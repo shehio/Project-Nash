@@ -146,6 +146,22 @@ describe(' find equilibrium: ', () => {
         let actual = find_equilibrium(matrix, p1s);
         expect(actual).toEqual(expected);  
     });
+
+    it('gives non-basic strategies zero, not the slack value', () => {
+        // Slack labels -1 and -3 are basic, so strategies 1 and 3 must be 0.
+        let matrix = [
+            [-1, 3/4, 0, 0, 0, 0],
+            [4, 1/4, 0, 0, 0, 0],
+            [-3, 3/4, 0, 0, 0, 0],
+            [2, 1/4, 0, 0, 0, 0]
+        ];
+        let expected = [
+            [0, 0],
+            [1/4, 1/4]
+        ];
+        let actual = find_equilibrium(matrix, 2);
+        expect(actual).toEqual(expected);
+    });
 });
 
 describe(' normalize equilibrium: ', () => {
@@ -169,12 +185,34 @@ describe(' solve: ', () => {
             [new Payoff(1,1), new Payoff(0, 5)],
             [new Payoff(5, 0), new Payoff(3, 3)]
         ];
+        // Defecting strictly dominates for both players: the only equilibrium is pure.
         let expected = [
-            [0.75, 0.25],
-            [0.75, 0.25]
+            [0, 1],
+            [0, 1]
         ];
         let actual = solve(matrix);
         expect(actual).toEqual(expected);
+    });
+
+    /**
+     * find_equilibrium zips player one's probabilities with player two's using
+     * a.map, so a wider game (2 x 3) silently dropped player two's third
+     * probability and a taller one (3 x 2) failed inside normalization with a
+     * message about probabilities not being numbers. Reject the input instead.
+     */
+    it('rejects non-square games', () => {
+        let wide = [
+            [new Payoff(3, 3), new Payoff(0, 0), new Payoff(1, 2)],
+            [new Payoff(0, 0), new Payoff(2, 2), new Payoff(2, 1)]
+        ];
+        let tall = [
+            [new Payoff(3, 3), new Payoff(0, 0)],
+            [new Payoff(0, 0), new Payoff(2, 2)],
+            [new Payoff(1, 1), new Payoff(1, 1)]
+        ];
+
+        expect(() => solve(wide)).toThrow(/square/);
+        expect(() => solve(tall)).toThrow(/square/);
     });
 
     it('matching pennies', () => {

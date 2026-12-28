@@ -19,7 +19,7 @@ npm test
 ## What's Inside
 | Path | Contents |
 | --- | --- |
-| `src/game-theory/simultaneous-games/lemke-howson` | Lemke-Howson algorithm for Nash equilibria of bimatrix games |
+| `src/game-theory/simultaneous-games/lemke-howson` | Lemke-Howson algorithm for Nash equilibria of square bimatrix games |
 | `src/game-theory/simultaneous-games/bimatrix` | Pure and mixed Nash equilibria for 2x2 games |
 | `src/game-theory/sequential-games/minmax` | Minimax over game trees |
 | `src/linear-programming` | Simplex method |

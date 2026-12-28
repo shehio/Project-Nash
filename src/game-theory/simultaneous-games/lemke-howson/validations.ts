@@ -12,9 +12,7 @@ export function validate_matrix(matrix) {
         throw new Error('Matrix is undefined.');
     }
 
-    let types = new Array(typeof matrix[zero], typeof matrix[one]);
-
-    if ('undefined' in types) {
+    if (matrix.length === zero || matrix.includes(undefined)) {
         throw new Error('Matrix has empty probabilities.');
     }
 
@@ -51,5 +49,13 @@ export function validate_tableaux(tableaux, eb_var, p1_strategies_count) {
     // If player's one strategies are less than zero, or player's  one strategies are more than the rows.
     if (p1_strategies_count < 0 || tableaux.length <= p1_strategies_count) {
         throw ('Invalid number of strategies for player 1.');
+    }
+}
+
+export function validate_game(game) {
+    for (let row of game) {
+        if (row.length !== game.length) {
+            throw new Error(`Only square games are supported: player one has ${game.length} strategies, player two has ${row.length}.`);
+        }
     }
 }

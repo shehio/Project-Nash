@@ -1,11 +1,13 @@
 import { normalize_equilibrium, range, normalize_matrices } from './helpers'
-import { validate_input, validate_tableaux } from './validations'
+import { validate_game, validate_input, validate_tableaux } from './validations'
 
 const zero = 0;
 const one = 1;
 const two = 2;
 
 export function solve(game) {
+    validate_game(game);
+
     let p1_strategies_count = game.length;
 
     game = normalize_matrices(game);
@@ -122,15 +124,14 @@ export function find_equilibrium(tableaux, p1_strategies_count) {
         first_column_numbers.push(Math.abs(tableaux[i][zero]));
     }
     
-    let eqs = [];
+    // Strategies that are not basic, or whose row holds a slack, get 0.
+    let eqs = new Array(tableaux.length).fill(0);
     for (let i = 0; i < tableaux.length; i++) {
-        let strategy = Math.abs(tableaux[i][zero]);
+        let label = tableaux[i][zero];
         let probability = tableaux[i][one];
 
-        if (strategy < 0 || probability < 0) {
-            eqs[Math.abs(strategy) - one] = 0;
-        } else {
-            eqs[Math.abs(strategy) - one] = probability;
+        if (label > 0 && probability >= 0) {
+            eqs[label - one] = probability;
         }
     }
 

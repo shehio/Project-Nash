@@ -2,8 +2,10 @@ var n = 0;
 var m = 0;
 var last_row = 0;
 var last_col = 0;
+var basis = [];
 
-const zero = 0;
+// Rounding can leave a zero in the objective row slightly negative, which is not an improvement.
+const tolerance = 1e-9;
 
 /**
  *  n (rows) = constraints + objective function.
@@ -32,28 +34,22 @@ function matrix(A, b, cT)
         zeros.push(0);
     }
 
-    for (let i = 0; i < cT.length; i++) 
-    {
-        cT[i] = -cT[i];
-    }
-
+    let objective = cT.map((coefficient) => -coefficient);
 
     let ret = [];
     let i = 0;
 
     // for a deep copy
-    for (; i < A.length; i++) 
+    for (; i < A.length; i++)
     {
         let arr = zeros.concat();
         let basic = arr.slice(0, i).
             concat([1]).
             concat(arr.slice(i + 1, n));
-        A[i] = A[i].concat(basic).concat(b[i]);
-        ret.push(A[i]);
+        ret.push(A[i].concat(basic).concat(b[i]));
     }
 
-    cT = cT.concat(zeros.slice(0, i)).concat([1]).concat([0]);
-    ret.push(cT);
+    ret.push(objective.concat(zeros.slice(0, i)).concat([1]).concat([0]));
 
     return ret;
 }
@@ -62,7 +58,7 @@ function check(matrix)
 {
     for (let i = 0; i < last_col; i++)
     {
-        if (matrix[last_row][i] < zero) 
+        if (matrix[last_row][i] < -tolerance) 
         {
             return false;
         }
@@ -70,27 +66,32 @@ function check(matrix)
     return true;
 }
 
+/**
+ *  Bland's rule: enter the first column that improves the objective. Together with the tie
+ *  break in pick_row, it keeps degenerate programs from cycling forever.
+ */
 function pivot(matrix) 
 {
-    let min = Infinity;
-    let index = 0;
     for (let i = 0; i < last_col; i++)
     {
-        if (matrix[last_row][i] < min) 
+        if (matrix[last_row][i] < -tolerance) 
         {
-            index = i;
-            min = matrix[last_row][i];
+            return i;
         }
     }
-    return index;
+    return -1;
 }
 
-function pick_row(matrix, col) 
+/**
+ *  Returns -1 when the pivot column holds no positive entry: nothing bounds the
+ *  entering variable, so the linear program is unbounded.
+ */
+function pick_row(matrix, col)
 {
     let ratio = Infinity;
-    let index = 0;
+    let index = -1;
 
-    for (let i = 0; i < n - 1; i++) 
+    for (let i = 0; i < n - 1; i++)
     {
         if (matrix[i][col] <= 0)
         {
@@ -98,7 +99,8 @@ function pick_row(matrix, col)
         }
 
         let current_ratio = matrix[i][last_col] / matrix[i][col];
-        if (current_ratio < ratio) 
+        // On a tie, the basic variable with the lowest index leaves.
+        if (current_ratio < ratio || (current_ratio === ratio && basis[i] < basis[index])) 
         {
             index = i;
             ratio = current_ratio;
@@ -133,12 +135,32 @@ function scale_matrix(matrix, row, col)
 
 function simplex(matrix)
 {
+    if (matrix.length === 0)
+    {
+        return matrix;
+    }
+
+    // Read the size from this tableau: matrix() may have built another one since.
+    n = matrix.length;
+    m = matrix[0].length - 1;
+    last_row = n - 1;
+    last_col = m;
+    // The slack variables form the first basis.
+    basis = matrix.slice(0, last_row).map((_, i) => m - n + i);
+
     while (!check(matrix))
     {
         let col = pivot(matrix);
         let row = pick_row(matrix, col);
+
+        if (row === -1)
+        {
+            throw new Error('The linear program is unbounded.');
+        }
+
         scale_row(matrix, row, col);
         scale_matrix(matrix, row, col);
+        basis[row] = col;
     }
 
     return matrix;

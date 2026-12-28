@@ -44,7 +44,7 @@ files.forEach((file) => {
             {
                 end = content.indexOf('!');
             }
-            else if (content.indexOf('.')) 
+            else if (content.indexOf('.') > -1) 
             {
                 end = content.indexOf('.');
             }
