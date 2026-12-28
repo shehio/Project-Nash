@@ -93,7 +93,6 @@ var lm_test_with_significance = function (x, y)
 
 var quick_test = function () 
 {
-    // Required here rather than at the top: the module fires an HTTP request on load.
     const data_storage = require('./../src/economic-data/index.js');
     const econ = require('./index.js');
 

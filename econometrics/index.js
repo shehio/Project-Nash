@@ -66,7 +66,6 @@ var regression_significance = function (x, y, mu = 0)
 
 var quick_test = function () 
 {    
-    // Required here rather than at the top: the module fires an HTTP request on load.
     const data_storage = require('./../src/economic-data/index.js');
 
     // Data from WorldBank
