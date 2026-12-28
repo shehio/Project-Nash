@@ -40,7 +40,7 @@ var F_test_with_significance = function (x, y)
         data.push(observation);
     }
 
-    result = regression('polynomial', data, 2);
+    let result = regression('polynomial', data, 2);
     let coeff = result.equation;
     console.log(coeff);
 
