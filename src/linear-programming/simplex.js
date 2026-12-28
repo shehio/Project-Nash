@@ -4,7 +4,8 @@ var last_row = 0;
 var last_col = 0;
 var basis = [];
 
-const zero = 0;
+// Rounding can leave a zero in the objective row slightly negative, which is not an improvement.
+const tolerance = 1e-9;
 
 /**
  *  n (rows) = constraints + objective function.
@@ -57,7 +58,7 @@ function check(matrix)
 {
     for (let i = 0; i < last_col; i++)
     {
-        if (matrix[last_row][i] < zero) 
+        if (matrix[last_row][i] < -tolerance) 
         {
             return false;
         }
@@ -73,7 +74,7 @@ function pivot(matrix)
 {
     for (let i = 0; i < last_col; i++)
     {
-        if (matrix[last_row][i] < zero) 
+        if (matrix[last_row][i] < -tolerance) 
         {
             return i;
         }
