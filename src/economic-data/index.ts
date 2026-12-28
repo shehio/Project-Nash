@@ -1,7 +1,7 @@
 
 import request from 'sync-request'
 
-const base = 'http://api.worldbank.org/';
+const base = 'https://api.worldbank.org/v2/';
 const literals = ['countries/', 'indicators/', 'date=', '&format=json'];
 
 const concatenate = function(array) {
@@ -65,15 +65,18 @@ export const parse_response = function(response, countries) {
     return ret;
 }
 
-const countries = ['usa', 'chn', 'bra']
-const start_date = 2000
-const end_date = 2010
-const indicator = 'NY.GDP.PCAP.CD'
+// Example, only when run directly: importing the module must not hit the network.
+if (require.main === module) {
+    const countries = ['usa', 'chn', 'bra']
+    const start_date = 2000
+    const end_date = 2010
+    const indicator = 'NY.GDP.PCAP.CD'
 
-let address = create_request(countries, start_date, end_date, indicator)
-let response = make_request(address)
-let parsed = parse_response(response, countries)
+    let address = create_request(countries, start_date, end_date, indicator)
+    let response = make_request(address)
+    let parsed = parse_response(response, countries)
 
-console.log(parsed)
+    console.log(parsed)
+}
 
-// http://api.worldbank.org/countries/usa/indicators/NY.GDP.PCAP.CD?date=1960:2010&format=json
+// https://api.worldbank.org/v2/countries/usa/indicators/NY.GDP.PCAP.CD?date=1960:2010&format=json
