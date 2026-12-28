@@ -2,7 +2,7 @@
 exports.__esModule = true;
 exports.parse_response = exports.make_request = exports.create_request = void 0;
 var sync_request_1 = require("sync-request");
-var base = 'http://api.worldbank.org/';
+var base = 'https://api.worldbank.org/v2/';
 var literals = ['countries/', 'indicators/', 'date=', '&format=json'];
 var concatenate = function (array) {
     var ret = '';
@@ -53,12 +53,15 @@ var parse_response = function (response, countries) {
     return ret;
 };
 exports.parse_response = parse_response;
-var countries = ['usa', 'chn', 'bra'];
-var start_date = 2000;
-var end_date = 2010;
-var indicator = 'NY.GDP.PCAP.CD';
-var address = create_request(countries, start_date, end_date, indicator);
-var response = (0, exports.make_request)(address);
-var parsed = (0, exports.parse_response)(response, countries);
-console.log(parsed);
-// http://api.worldbank.org/countries/usa/indicators/NY.GDP.PCAP.CD?date=1960:2010&format=json
+// Example, only when run directly: importing the module must not hit the network.
+if (require.main === module) {
+    var countries = ['usa', 'chn', 'bra'];
+    var start_date = 2000;
+    var end_date = 2010;
+    var indicator = 'NY.GDP.PCAP.CD';
+    var address = create_request(countries, start_date, end_date, indicator);
+    var response = (0, exports.make_request)(address);
+    var parsed = (0, exports.parse_response)(response, countries);
+    console.log(parsed);
+}
+// https://api.worldbank.org/v2/countries/usa/indicators/NY.GDP.PCAP.CD?date=1960:2010&format=json

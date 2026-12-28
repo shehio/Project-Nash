@@ -26,4 +26,16 @@ describe('prisoners dilemma: ', () => {
         expect(pure[0].x).toEqual(1);
         expect(pure[0].y).toEqual(1);
     });
+
+    it('does not have a mixed nash equilibrium', () => {
+        expect(find_mixed_nash_equilibrium(matrix)).toEqual([]);
+    });
+
+    it('does not divide by zero when payoffs are parallel', () => {
+        let parallel = [
+            [new Payoff(1, 1), new Payoff(2, 2)],
+            [new Payoff(2, 2), new Payoff(3, 3)]
+        ];
+        expect(find_mixed_nash_equilibrium(parallel)).toEqual([]);
+    });
 });

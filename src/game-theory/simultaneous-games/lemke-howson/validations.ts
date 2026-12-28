@@ -12,9 +12,7 @@ export function validate_matrix(matrix) {
         throw new Error('Matrix is undefined.');
     }
 
-    let types = new Array(typeof matrix[zero], typeof matrix[one]);
-
-    if ('undefined' in types) {
+    if (matrix.length === zero || matrix.includes(undefined)) {
         throw new Error('Matrix has empty probabilities.');
     }
 
