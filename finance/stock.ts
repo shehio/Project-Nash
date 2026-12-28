@@ -1,4 +1,3 @@
-import { historical, snapshot  } from 'yahoo-finance'
 import { mean, std  } from 'mathjs'
 import { run  } from './../src/montecarlo/index'
 import { geometric_brownian  } from './models'
@@ -7,26 +6,6 @@ const one = 1
 const thousand = 1000
 
 export class StockHelper {
-  static getHisoricalPrices(symbol, dates, period) {
-    let input = {
-      'symbol': symbol,
-      'from': dates.from,
-      'to': dates.to,
-      'period': period
-    };
-
-    return historical(input);
-  }
-
-  static getPriceToday(symbol, fields) {
-    let input = {
-      'symbol': symbol,
-      'fields': fields
-    };
-
-    return snapshot(input);
-  }
-
   static calculateArithmaticReturnsForAdjClose(quotes) {
     quotes = quotes.map((quote) => quote.adjClose);
     quotes = quotes.map((quote, index) => {

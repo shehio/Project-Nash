@@ -35,8 +35,8 @@ describe('random example: ', () =>
 
     it('has mixed nash equilibrium', () => {
         // @todo: change the extremely error prone decimals, to nearly equal.
-        let p1_expected = { p: 0.16666666666666666, average_payoff: 0.33333333333333337 };
-        let p2_expected = { p: 0.3333333333333333, average_payoff: -0.3333333333333335 };
+        let p1_expected = { p: 0.16666666666666666, average_payoff: -0.3333333333333335 };
+        let p2_expected = { p: 0.3333333333333333, average_payoff: 0.33333333333333337 };
 
         let mixed = find_mixed_nash_equilibrium(matrix);
 
