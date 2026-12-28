@@ -1,5 +1,5 @@
 import { Payoff } from '../../../../types'
-import { range, normalize_matrices } from '../helpers'
+import { range, normalize_equilibrium, normalize_matrices } from '../helpers'
 
 const zero = 0;
 
@@ -78,5 +78,19 @@ describe('normalize matrix: ', () =>
         let generated = normalize_matrices(generate_matrix(positive));
         expect(generated).toEqual(expected);
         
+    });
+});
+
+describe('normalize equilibrium: ', () => 
+{
+    it('throws when a row is missing or there are none', () => 
+    {
+        expect(() => normalize_equilibrium([[1, 1], undefined])).toThrow('Matrix has empty probabilities.');
+        expect(() => normalize_equilibrium([])).toThrow('Matrix has empty probabilities.');
+    });
+
+    it('accepts a single row', () => 
+    {
+        expect(normalize_equilibrium([[2, 4]])).toEqual([[1], [1]]);
     });
 });
